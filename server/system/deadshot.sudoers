@@ -1,0 +1,2 @@
+panel ALL=(root) NOPASSWD: /usr/local/sbin/deadshot-release
+panel ALL=(apprunner) NOPASSWD: /usr/bin/env

@@ -1,0 +1,15 @@
+# Secrets: server keys, tokens and env files never go in git
+*.pem
+*.key
+*.ppk
+*.env
+.env
+.env.*
+access-token.txt
+*token*.txt
+
+# Build and install output
+node_modules/
+bundle.tgz
+dist/
+*.log

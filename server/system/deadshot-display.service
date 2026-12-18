@@ -1,0 +1,16 @@
+[Unit]
+Description=Deadshot virtual screen for Chrome
+After=network-online.target
+
+[Service]
+User=panel
+Group=panel
+# Without a cookie, any local user could watch and type into the browser
+ExecStartPre=/bin/sh -c 'rm -f /var/lib/deadshot/Xauthority; touch /var/lib/deadshot/Xauthority; xauth -f /var/lib/deadshot/Xauthority add :99 . "$$(mcookie)"'
+# 12 sections of 2560 wide, one for each user's window
+ExecStart=/usr/bin/Xvfb :99 -screen 0 30720x1600x24 -auth /var/lib/deadshot/Xauthority -nolisten tcp +extension GLX +render -noreset -s 0
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

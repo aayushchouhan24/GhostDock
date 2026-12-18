@@ -1,0 +1,21 @@
+[Unit]
+Description=Deadshot app %i
+After=network-online.target
+
+[Service]
+User=apprunner
+Group=apprunner
+WorkingDirectory=/opt/deadshot/apps/%i/current
+ExecStart=/bin/bash /opt/deadshot/apps/%i/start.sh
+StandardOutput=append:/opt/deadshot/apps/%i/app.log
+StandardError=append:/opt/deadshot/apps/%i/app.log
+Restart=on-failure
+RestartSec=3
+MemoryMax=2G
+CPUWeight=50
+NoNewPrivileges=true
+PrivateTmp=true
+InaccessiblePaths=/var/lib/deadshot /etc/deadshot
+
+[Install]
+WantedBy=multi-user.target

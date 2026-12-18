@@ -1,0 +1,20 @@
+[Unit]
+Description=Deadshot virtual sound device
+Before=deadshot-chrome.service
+
+[Service]
+User=panel
+Group=panel
+RuntimeDirectory=deadshot
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=restart
+Environment=XDG_RUNTIME_DIR=/run/deadshot
+ExecStart=/usr/bin/pulseaudio -n --daemonize=no --exit-idle-time=-1 --disallow-exit --log-target=journal \
+  -L "module-native-protocol-unix socket=/run/deadshot/pulse.sock auth-anonymous=1" \
+  -L "module-null-sink sink_name=deadshot sink_properties=device.description=deadshot" \
+  -L "module-always-sink"
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

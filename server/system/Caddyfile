@@ -1,0 +1,46 @@
+{
+	# Clients send no SNI for an IP address
+	default_sni __IP__
+	on_demand_tls {
+		ask http://127.0.0.1:8080/internal/tls-ask
+	}
+}
+
+__HOST__ {
+	# Port 80 is closed, so certificates can only be issued over 443
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8080 {
+		flush_interval -1
+	}
+}
+
+# Each deployed app gets its own certificate on first visit
+*.__HOST__ {
+	tls {
+		on_demand
+	}
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8080 {
+		flush_interval -1
+	}
+}
+
+# Port 80 is closed, so this short-lived IP certificate is issued over TLS-ALPN on 443
+__IP__ {
+	tls {
+		issuer acme {
+			profile shortlived
+		}
+	}
+	redir https://__HOST__{uri}
+}
+
+# The old address keeps working as a redirect
+__OLD_HOST__ {
+	redir https://__HOST__{uri}
+}

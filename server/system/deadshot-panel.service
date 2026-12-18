@@ -1,0 +1,19 @@
+[Unit]
+Description=Deadshot control panel
+After=network-online.target deadshot-chrome.service
+Wants=deadshot-chrome.service
+
+[Service]
+User=panel
+Group=panel
+WorkingDirectory=/opt/deadshot/panel
+EnvironmentFile=/etc/deadshot/panel.env
+Environment=PULSE_SERVER=unix:/run/deadshot/pulse.sock
+Environment=DISPLAY=:99
+Environment=XAUTHORITY=/var/lib/deadshot/Xauthority
+ExecStart=/usr/bin/node src/index.js
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

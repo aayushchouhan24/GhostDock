@@ -1,0 +1,8 @@
+#!/bin/sh
+# Containers may reach the internet, but not the metadata service or the private network.
+iptables -F DOCKER-USER
+iptables -A DOCKER-USER -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
+for net in 169.254.0.0/16 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16; do
+  iptables -A DOCKER-USER -d "$net" -j REJECT
+done
+iptables -A DOCKER-USER -j RETURN

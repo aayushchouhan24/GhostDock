@@ -1,0 +1,37 @@
+[Unit]
+Description=Deadshot Chrome
+After=network-online.target deadshot-audio.service deadshot-display.service
+Wants=deadshot-audio.service
+Requires=deadshot-display.service
+
+[Service]
+User=panel
+Group=panel
+Environment=PULSE_SERVER=unix:/run/deadshot/pulse.sock
+Environment=DISPLAY=:99
+Environment=XAUTHORITY=/var/lib/deadshot/Xauthority
+# Only the panel user may reach the unauthenticated debug port, not uploaded apps
+ExecStartPre=+/bin/sh -c 'iptables -C OUTPUT -o lo -p tcp --dport 9222 -m owner ! --uid-owner panel -j REJECT 2>/dev/null || iptables -A OUTPUT -o lo -p tcp --dport 9222 -m owner ! --uid-owner panel -j REJECT'
+# The browser has no business with the cloud metadata service
+ExecStartPre=+/bin/sh -c 'iptables -C OUTPUT -d 169.254.0.0/16 -m owner --uid-owner panel -j REJECT 2>/dev/null || iptables -A OUTPUT -d 169.254.0.0/16 -m owner --uid-owner panel -j REJECT'
+ExecStartPre=/bin/rm -f /var/lib/deadshot/chrome-profile/SingletonLock
+ExecStart=/usr/bin/google-chrome \
+  --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 \
+  --user-data-dir=/var/lib/deadshot/chrome-profile \
+  --window-position=0,0 --window-size=1366,855 --no-first-run --no-default-browser-check --test-type \
+  --autoplay-policy=no-user-gesture-required --password-store=basic \
+  --use-gl=angle --use-angle=vulkan --disable-vulkan-surface --ignore-gpu-blocklist --enable-gpu-rasterization \
+  --disable-background-timer-throttling --disable-renderer-backgrounding \
+  --disable-backgrounding-occluded-windows \
+  --disable-sync --disable-component-update --disable-background-networking --disable-default-apps \
+  --disable-breakpad --no-pings --hide-crash-restore-bubble --disable-session-crashed-bubble \
+  --enable-features=Vulkan,VulkanFromANGLE,DefaultANGLEVulkan \
+  --disable-features=CalculateNativeWinOcclusion,IntensiveWakeUpThrottling,Translate,OptimizationHints,OptimizationGuideModelDownloading,MediaRouter,DialMediaRouteProvider \
+  about:blank
+Restart=always
+RestartSec=2
+MemoryMax=8G
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target

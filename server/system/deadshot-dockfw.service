@@ -1,0 +1,13 @@
+[Unit]
+Description=GhostDock container firewall
+After=docker.service
+Requires=docker.service
+PartOf=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/deadshot-dockfw
+
+[Install]
+WantedBy=multi-user.target

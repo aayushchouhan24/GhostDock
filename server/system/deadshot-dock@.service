@@ -1,0 +1,16 @@
+[Unit]
+Description=GhostDock container app %i
+After=docker.service
+Requires=docker.service
+
+[Service]
+ExecStart=/usr/local/sbin/deadshot-release dock-run %i
+ExecStop=-/usr/bin/docker stop -t 5 th-%i
+StandardOutput=append:/opt/deadshot/apps/%i/app.log
+StandardError=append:/opt/deadshot/apps/%i/app.log
+Restart=on-failure
+RestartSec=5
+SuccessExitStatus=137 143
+
+[Install]
+WantedBy=multi-user.target
